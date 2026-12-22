@@ -1,0 +1,1 @@
+export { strengths } from "./skills";
