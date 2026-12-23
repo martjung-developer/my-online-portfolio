@@ -7,11 +7,15 @@ import { Lookbook } from "@/components/sections/Lookbook";
 import { About } from "@/components/sections/About";
 import { Contact } from "@/components/sections/Contact";
 import { Preloader } from "@/components/ui/Motion";
+import { ScrollEffects } from "@/components/sections/ScrollEffects";
+import { MatrixBackground } from "@/components/ui/MatrixBackground";
 
 export default function Home() {
   return <>
     <Preloader />
+    <MatrixBackground className="site-matrix" />
     <Navbar />
+    <ScrollEffects />
     <main>
       <Hero />
       <Marquee />

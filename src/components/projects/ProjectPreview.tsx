@@ -1,14 +1,14 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import Image from "next/image";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Dispatch, type SetStateAction } from "react";
-import type { Project } from "@/data/projects";
+import { isLandscapeScreenshot, type Project } from "@/data/projects";
 import { projectUi } from "@/data/project-ui";
-import { marquee } from "@/data/skills";
+import { TechLogo } from "@/components/ui/TechLogo";
 import { Icon } from "@/components/ui/Icon";
 import { PhoneFrame } from "./PhoneFrame";
+import { ProjectScreenshot } from "./ProjectScreenshot";
 
 function subscribeToMotionPreference(onChange: () => void) {
   const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -51,6 +51,7 @@ export default function ProjectPreview({ projects, index, setIndex, close }: {
   const reduced = useReducedMotion();
   const reduceVideoMotion = useSyncExternalStore(subscribeToMotionPreference, getMotionPreference, getServerMotionPreference);
   const [tab, setTab] = useState<"screens" | "demo">("screens");
+  const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [demoFailed, setDemoFailed] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const closeModal = useCallback(() => {
@@ -100,6 +101,8 @@ export default function ProjectPreview({ projects, index, setIndex, close }: {
     };
   }, [closeModal, projects.length, setIndex]);
   const transition = { duration: reduced ? 0 : 0.25 };
+  const currentScreenshot = project.screenshots[screenIndex];
+  const wideScreenshot = tab === "screens" && isLandscapeScreenshot(currentScreenshot) && device === "desktop";
   return createPortal(
     <motion.div className="preview-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={transition}
       onMouseDown={event => { if (event.target === event.currentTarget) closeModal(); }}>
@@ -109,10 +112,14 @@ export default function ProjectPreview({ projects, index, setIndex, close }: {
         <div className="preview-grid">
           <div className="preview-visual">
             <div className="preview-tabs" role="group" aria-label={projectUi.preview}>
+              {isLandscapeScreenshot(currentScreenshot) && <>
+                <button aria-pressed={device === "desktop"} onClick={() => setDevice("desktop")}>Desktop</button>
+                <button aria-pressed={device === "mobile"} onClick={() => setDevice("mobile")}>Mobile</button>
+              </>}
               <button aria-pressed={tab === "screens"} onClick={() => setTab("screens")}>{projectUi.screens}</button>
               {project.demoUrl && <button aria-pressed={tab === "demo"} onClick={() => { setDemoFailed(false); setTab("demo"); }}>{projectUi.demo}</button>}
             </div>
-            <motion.div className="preview-phone" layoutId={`phone-${project.slug}`}
+            <motion.div className={wideScreenshot ? "preview-landscape" : "preview-phone"} layoutId={wideScreenshot ? undefined : `phone-${project.slug}`}
               onPointerDown={event => { swipeStart.current = event.clientX; }}
               onPointerUp={event => {
                 if (swipeStart.current !== null && tab === "screens" && project.screenshots.length > 1) {
@@ -121,11 +128,13 @@ export default function ProjectPreview({ projects, index, setIndex, close }: {
                 }
                 swipeStart.current = null;
               }}>
-              <PhoneFrame project={project} screenIndex={tab === "demo" ? 0 : screenIndex}>
+              {wideScreenshot && currentScreenshot
+                ? <ProjectScreenshot src={currentScreenshot} title={project.title} wide />
+                : <PhoneFrame project={project} screenIndex={tab === "demo" ? 0 : screenIndex}>
                 {tab === "demo" && project.demoUrl && !reduceVideoMotion && !demoFailed
                   ? <DemoVideo src={project.demoUrl} poster={project.screenshots[0]} title={project.title} onError={() => setDemoFailed(true)} />
                   : undefined}
-              </PhoneFrame>
+              </PhoneFrame>}
             </motion.div>
             {tab === "demo" && demoFailed && <p className="preview-live-note" role="status">{projectUi.demoUnavailable}</p>}
             {tab === "screens" && project.screenshots.length > 1 && <div className="preview-gallery-controls">
@@ -143,9 +152,8 @@ export default function ProjectPreview({ projects, index, setIndex, close }: {
             {project.features.length ? <ul>{project.features.map(feature => <li key={feature}>{feature}</li>)}</ul> : <p>{projectUi.noFeatures}</p>}
             <h3>{projectUi.stack}</h3>
             <div className="preview-stack">{project.stack.map((name, position) => {
-              const logo = marquee.find(item => item.name === name);
               return <motion.div key={name} initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : 0.2, delay: reduced ? 0 : position * 0.025 }}>
-                {logo ? <Image src={`/images/logos/tech-stack/${logo.image}`} alt="" width={24} height={24} /> : <Icon name="code" size={24} />}
+                <TechLogo name={name} size={24} />
                 <span>{name}</span>
               </motion.div>;
             })}</div>

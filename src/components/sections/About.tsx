@@ -11,7 +11,7 @@ const stats = [
 ];
 
 export function About() {
-  return <section id="about" className="section shell divided">
+  return <section id="about" className="section shell divided matrix-section">
     <div className="about-grid">
       <div className="about-copy">
         <SectionHeading {...site.sections.about} />

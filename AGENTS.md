@@ -19,3 +19,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Code style
 
 Do not write code comments. Use clear names instead.
+
+## Portfolio visual rules
+
+Use Poppins only. The light page background is off-white `#FAFAFA` with white, slightly translucent cards, dark text, thin borders, and soft shadows. The dark page background is `#0A0A0A` with charcoal cards and light text. Avoid blue and beige backgrounds. Use soft gradients sparingly and keep technology logos in their original colors. Respect `prefers-reduced-motion`.

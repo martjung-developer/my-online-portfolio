@@ -1,29 +1,45 @@
 export const skills = [
-  { group: "Languages", items: ["Python", "JavaScript", "HTML", "CSS"] },
-  { group: "Frameworks", items: ["Next.js", "Flutter"] },
+  { group: "Languages", items: ["Python", "JavaScript", "HTML", "CSS", "TypeScript"] },
+  { group: "Frameworks", items: ["React", "Next.js", "Flutter"] },
   { group: "Backend and APIs", items: ["FastAPI", "Supabase"] },
   { group: "AI/ML", items: ["TensorFlow", "scikit-learn", "ONNX", "YOLO11n", "MobileNetV2"] },
-  { group: "DevOps", items: ["Docker", "Nginx"] },
+  { group: "DevOps", items: ["Docker", "Nginx", "Git", "Vercel"] },
   { group: "Tools", items: ["GitHub"] },
 ] as const;
 
+export const techLogos: Readonly<Record<string, string>> = {
+  HTML: "html.png",
+  HTML5: "html.png",
+  CSS: "css.png",
+  JavaScript: "javascript.png",
+  TypeScript: "typescript.jpg",
+  "Next.js": "nextjs-logo.png",
+  React: "react.png",
+  FastAPI: "fast-api.png",
+  Python: "python.png",
+  Flutter: "flutter.png",
+  Firebase: "firebase.png",
+  Supabase: "supabase.png",
+  Docker: "docker.png",
+  Git: "git.png",
+  GitHub: "github.png",
+  Vercel: "vercel.png",
+  TensorFlow: "tensorflow.png",
+  "scikit-learn": "scikit-learn.png",
+  ONNX: "onnx.png",
+  YOLO11n: "yolo11n.png",
+  MobileNetV2: "mobilenetv2.png",
+  Nginx: "nginx.png",
+};
+
 export const marquee = [
-  { name: "HTML", image: "html.png" },
-  { name: "CSS", image: "css.png" },
-  { name: "JavaScript", image: "javascript.png" },
-  { name: "TypeScript", image: "typescript.jpg" },
-  { name: "Next.js", image: "nextjs-logo.png" },
-  { name: "Vite", image: "react-vite.png" },
-  { name: "Node.js", image: "nodejs.png" },
-  { name: "Python", image: "python.png" },
-  { name: "Flutter", image: "flutter.png" },
-  { name: "Firebase", image: "firebase.png" },
-  { name: "Supabase", image: "supabase.png" },
-  { name: "Docker", image: "docker.png" },
-  { name: "Git", image: "git.png" },
-  { name: "GitHub", image: "github.png" },
-  { name: "Vercel", image: "vercel.png" },
-] as const;
+  "HTML", "CSS", "JavaScript", "TypeScript", "Next.js", "Python",
+  "Flutter", "Supabase", "Docker", "Git", "GitHub", "Vercel", "TensorFlow",
+  "scikit-learn", "ONNX", "YOLO11n", "MobileNetV2", "Nginx",
+].map(name => ({ name, image: techLogos[name] }));
+
+export const heroChips = ["HTML5", "CSS", "JavaScript", "Python", "React", "Next.js", "Flutter", "Supabase"] as const;
+export const orbitIcons = ["Python", "Flutter", "Next.js", "Supabase", "Docker", "JavaScript", "HTML", "TypeScript"] as const;
 
 export const strengths = [
   { title: "AI / ML", description: "Working with machine learning models and Python-based applications.", icon: "spark" },

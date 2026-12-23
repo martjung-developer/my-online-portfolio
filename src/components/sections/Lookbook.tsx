@@ -10,7 +10,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 export function Lookbook() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [selected, setSelected] = useState(0);
-  return <section id="lookbook" className="section shell divided">
+  return <section id="lookbook" className="section shell divided matrix-section">
     <SectionHeading {...site.sections.lookbook} />
     <p className="section-intro">{site.ui.photoNote}</p>
     <div className="lookbook-grid">

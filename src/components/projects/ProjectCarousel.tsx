@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { AnimatePresence, LayoutGroup, motion, useInView, useReducedMotion } from "framer-motion";
 import { useCallback, useRef, useState, type PointerEvent } from "react";
 import type { Project } from "@/data/projects";
@@ -8,6 +9,8 @@ import { projectUi } from "@/data/project-ui";
 import { Icon } from "@/components/ui/Icon";
 import { PhoneFrame } from "./PhoneFrame";
 import { Circuit } from "./Circuit";
+import { isLandscapeScreenshot } from "@/data/projects";
+import { ProjectScreenshot } from "./ProjectScreenshot";
 
 const ProjectMotion = dynamic(() => import("./ProjectMotion"), { ssr: false });
 const ProjectPreview = dynamic(() => import("./ProjectPreview"), { ssr: false });
@@ -62,7 +65,9 @@ export function ProjectCarousel({ projects }: { projects: readonly Project[] }) 
                 onClick={() => slot === 0 ? setPreview(true) : setIndex(itemIndex)}
                 onPointerMove={slot === 0 ? moveTilt : undefined} onPointerLeave={resetTilt}>
                 <div ref={slot === 0 ? tilt : undefined} className="phone-tilt">
-                  <PhoneFrame project={item} priority={itemIndex === 0 && slot === 0} />
+                  {isLandscapeScreenshot(item.screenshots[0])
+                    ? <DesktopFrame project={item} priority={itemIndex === 0 && slot === 0} />
+                    : <PhoneFrame project={item} priority={itemIndex === 0 && slot === 0} />}
                   <span className="phone-glare" aria-hidden="true" />
                 </div>
               </button>
@@ -90,4 +95,14 @@ export function ProjectCarousel({ projects }: { projects: readonly Project[] }) 
       {preview && <ProjectPreview key="project-preview" projects={projects} index={index} setIndex={setIndex} close={closePreview} />}
     </AnimatePresence>
   </LayoutGroup>;
+}
+
+function DesktopFrame({ project, priority }: { project: Project; priority: boolean }) {
+  return <div className="desktop-frame">
+    <div className="desktop-screen">
+      {project.screenshots[0] && <ProjectScreenshot src={project.screenshots[0]} title={project.title} priority={priority} />}
+    </div>
+    <div className="desktop-stand" aria-hidden="true" />
+    <Image className="desktop-template" src="/templates/desktop-template.png" alt="" fill priority={priority} sizes="(max-width: 700px) 75vw, 420px" />
+  </div>;
 }

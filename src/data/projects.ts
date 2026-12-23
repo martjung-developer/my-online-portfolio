@@ -26,7 +26,7 @@ export const projects: readonly Project[] = [
     description: "Mock Board Examination System built with a partner.",
     features: [],
     stack: ["Next.js", "Python", "Supabase", "Docker", "Nginx"],
-    screenshots: ["/images/projects/metric-1.png"],
+    screenshots: ["/images/projects/metric/metric.png"],
     liveUrl: "https://metric-supabase-app-stv1.vercel.app/",
     repoUrl: "https://github.com/martjung-developer/metric_supabase-app",
     accent: "#8FA8D6",
@@ -41,7 +41,12 @@ export const projects: readonly Project[] = [
     description: "AI fruit detection app with no database.",
     features: [],
     stack: ["Flutter", "Python", "FastAPI", "TensorFlow", "scikit-learn", "ONNX", "YOLO11n", "MobileNetV2", "Nginx"],
-    screenshots: ["/images/projects/fruitect-1.png"],
+    screenshots: [
+      "/images/projects/fruitect/fruitect-1.jpeg",
+      "/images/projects/fruitect/fruitect-2.png",
+      "/images/projects/fruitect/fruitect-3.png",
+      "/images/projects/fruitect/fruitect-4.png",
+    ],
     liveUrl: "https://fruit-detector-iota.vercel.app/",
     repoUrl: "https://github.com/martjung-developer/fruit-detector-app",
     accent: "#8FA8D6",
@@ -56,9 +61,23 @@ export const projects: readonly Project[] = [
     description: "Word game for web and mobile.",
     features: [],
     stack: ["HTML", "CSS", "JavaScript"],
-    screenshots: ["/images/projects/word-scrabble-1.png"],
+    screenshots: ["/images/projects/word-scrabble/word-scrabble.png"],
     liveUrl: "https://word-scrabble-game.vercel.app/",
     repoUrl: "https://github.com/martjung-developer/word-scrabble-game",
     accent: "#8FA8D6",
   },
 ];
+
+export const screenshotDimensions: Readonly<Record<string, { width: number; height: number }>> = {
+  "/images/projects/metric/metric.png": { width: 1920, height: 1080 },
+  "/images/projects/fruitect/fruitect-1.jpeg": { width: 828, height: 1696 },
+  "/images/projects/fruitect/fruitect-2.png": { width: 828, height: 1694 },
+  "/images/projects/fruitect/fruitect-3.png": { width: 828, height: 1695 },
+  "/images/projects/fruitect/fruitect-4.png": { width: 828, height: 1694 },
+  "/images/projects/word-scrabble/word-scrabble.png": { width: 1899, height: 1080 },
+};
+
+export function isLandscapeScreenshot(path?: string) {
+  const dimensions = path ? screenshotDimensions[path] : undefined;
+  return !!dimensions && dimensions.width > dimensions.height;
+}

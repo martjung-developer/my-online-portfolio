@@ -3,7 +3,7 @@ import { ResourceLink } from "@/components/ui/ResourceLink";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
 export function Contact() {
-  return <section id="contact" className="section shell divided contact">
+  return <section id="contact" className="section shell divided contact matrix-section">
     <SectionHeading {...site.sections.contact} />
     <p className="section-intro">{site.ui.contactNote}</p>
     <div className="contact-links">
