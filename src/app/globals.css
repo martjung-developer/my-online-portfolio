@@ -475,6 +475,39 @@ a:not(.button):hover, .project-links button:hover { color: var(--accent-ink); }
 
 .phone-demo-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 
+.figma-flex-track { display: flex; align-items: center; gap: clamp(16px, 3vw, 32px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 28px max(24px, calc(50% - min(340px, 42vw))) 16px; cursor: grab; user-select: none; -webkit-user-select: none; }
+.figma-flex-track::-webkit-scrollbar { display: none; }
+.figma-flex-track[data-dragging] { cursor: grabbing; scroll-snap-type: none; }
+.figma-flex-slide { flex: 0 0 min(680px, 84vw); scroll-snap-align: center; border: 0; background: transparent; color: inherit; padding: 0; cursor: pointer; transform: scale(0.88); opacity: 0.55; transition: transform .35s cubic-bezier(0.22, 1, 0.36, 1), opacity .35s ease; }
+.figma-flex-slide.is-active { transform: scale(1); opacity: 1; }
+.figma-flex-caption { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.figma-flex-caption strong { font-size: 16px; font-weight: 600; color: var(--text); }
+.figma-tablet-bezel { position: relative; width: 100%; aspect-ratio: 16 / 10; padding: 18px 22px; border-radius: 26px; background: linear-gradient(145deg, #2b2d33, #17181c); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14), 0 24px 60px -24px rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; }
+.figma-tablet-camera { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 6px; height: 6px; border-radius: 50%; background: #3f434d; }
+.figma-tablet-screen { position: relative; width: 100%; height: 100%; border-radius: 12px; overflow: hidden; background: #111216; }
+.figma-badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.figma-counter { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.figma-dots { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+.figma-dot { width: 8px; height: 8px; border-radius: 50%; border: 0; background: var(--line); cursor: pointer; padding: 0; }
+.figma-dot.is-active { background: var(--accent); transform: scale(1.25); }
+.figma-modal-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(8px); display: grid; place-items: center; padding: 24px; }
+.figma-modal { position: relative; width: min(920px, 100%); max-height: 90vh; overflow-y: auto; border-radius: 20px; border: 1px solid var(--line); background: var(--bg); color: var(--text); padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+.figma-modal-close { position: sticky; top: 0; align-self: flex-end; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 22px; line-height: 1; display: grid; place-items: center; cursor: pointer; z-index: 2; }
+.figma-modal-image { position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
+.figma-modal-thumbs { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.figma-thumb { position: relative; flex: 0 0 88px; height: 58px; border-radius: 8px; overflow: hidden; border: 2px solid transparent; background: var(--surface); cursor: pointer; padding: 0; }
+.figma-thumb.is-active { border-color: var(--accent); }
+.figma-modal-info { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.figma-modal-head { display: flex; align-items: center; gap: 10px; }
+.figma-modal-head h3 { font-size: 22px; font-weight: 600; margin: 0; }
+.figma-modal-info p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+@media (max-width: 700px) {
+  .figma-carousel { grid-template-columns: 36px minmax(0, 1fr) 36px; gap: 8px; }
+  .figma-nav-btn { width: 36px; height: 36px; font-size: 20px; }
+  .figma-tablet-bezel { padding: 12px 14px; border-radius: 18px; }
+  .figma-modal { padding: 16px; }
+}
+
 .hero-glows { display: none; }
 .hero .matrix { opacity: 1; }
 @keyframes glow-drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(5%, 8%) scale(1.12); } }
@@ -617,7 +650,7 @@ a:not(.button):hover, .project-links button:hover { color: var(--accent-ink); }
   :root { --nav-h: 54px; }
 }
 html { scroll-padding-top: calc(var(--nav-h) + 16px); }
-[id="work"], [id="approach"], [id="skills"], [id="lookbook"], [id="about"], [id="contact"] { scroll-margin-top: calc(var(--nav-h) + 16px); }
+[id="work"], [id="figma"], [id="approach"], [id="skills"], [id="lookbook"], [id="about"], [id="contact"] { scroll-margin-top: calc(var(--nav-h) + 16px); }
 .nav-wrap { top: var(--nav-top); }
 .hero { overflow-x: clip; overflow-y: visible; min-height: 100vh; min-height: 100svh; }
 .hero .hero-layout { height: auto; min-height: 0; min-height: calc(100svh - var(--nav-top)); padding-top: calc(var(--nav-h) + clamp(24px, 4vh, 56px)); padding-bottom: 40px; align-items: center; }

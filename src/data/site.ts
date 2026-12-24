@@ -21,11 +21,12 @@ export const site = {
   bio: "I’m Julian, a software developer interested in web, mobile, and AI. I enjoy bringing a design-conscious approach to building digital products.",
   sections: {
     work: { label: "02 · Work", title: "Selected", accent: "projects." },
-    approach: { label: "03 · Approach", title: "What I", accent: "bring." },
-    skills: { label: "04 · Toolkit", title: "Technical", accent: "skills." },
-    lookbook: { label: "05 · Lookbook", title: "Beyond the", accent: "screen." },
-    about: { label: "06 · About", title: "A little about", accent: "me." },
-    contact: { label: "07 · Contact", title: "Let’s build something", accent: "scalable." },
+    figma: { label: "03 · Figma", title: "Figma", accent: "designs." },
+    approach: { label: "04 · Approach", title: "What I", accent: "bring." },
+    skills: { label: "05 · Toolkit", title: "Technical", accent: "skills." },
+    lookbook: { label: "06 · Lookbook", title: "Beyond the", accent: "screen." },
+    about: { label: "07 · About", title: "A little about", accent: "me." },
+    contact: { label: "08 · Contact", title: "Let’s build something", accent: "scalable." },
   },
   nav: [
     { label: "Work", href: "#work" },

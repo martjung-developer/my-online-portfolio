@@ -2,6 +2,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/sections/Hero";
 import { Marquee, Projects } from "@/components/sections/Projects";
+import { FigmaDesigns } from "@/components/sections/FigmaDesigns";
 import { Experience, Skills } from "@/components/sections/Experience";
 import { Lookbook } from "@/components/sections/Lookbook";
 import { About } from "@/components/sections/About";
@@ -20,6 +21,7 @@ export default function Home() {
       <Hero />
       <Marquee />
       <Projects />
+      <FigmaDesigns />
       <Experience />
       <Skills />
       <Lookbook />

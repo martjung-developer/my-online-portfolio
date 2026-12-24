@@ -1,7 +1,19 @@
 import { TechLogo } from "@/components/ui/TechLogo";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 import { site } from "@/data/site";
 import { marquee } from "@/data/skills";
-import { ProjectScrollSequence } from "@/components/sections/ProjectScrollSequence";
+import { projects } from "@/data/projects";
+import ProjectShowcase, { type ShowcaseProject } from "@/components/sections/ProjectShowcase";
+
+const showcaseProjects: ShowcaseProject[] = projects.map(project => ({
+  title: project.title,
+  summary: project.description,
+  built: project.buildDescription,
+  tags: [...project.stack],
+  image: project.screenshots[0],
+  demo: project.liveUrl,
+  github: project.repoUrl,
+}));
 
 export function Marquee() {
   return <div className="marquee-band" aria-label={site.ui.stack}>
@@ -14,5 +26,12 @@ export function Marquee() {
 }
 
 export function Projects() {
-  return <ProjectScrollSequence />;
+  return (
+    <section id="work" className="section divided" style={{ overflow: "visible" }}>
+      <div className="shell">
+        <SectionHeading {...site.sections.work} />
+      </div>
+      <ProjectShowcase projects={showcaseProjects} />
+    </section>
+  );
 }
