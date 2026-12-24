@@ -8,12 +8,12 @@ import { About } from "@/components/sections/About";
 import { Contact } from "@/components/sections/Contact";
 import { Preloader } from "@/components/ui/Motion";
 import { ScrollEffects } from "@/components/sections/ScrollEffects";
-import { MatrixBackground } from "@/components/ui/MatrixBackground";
+import { SiteGlitchBackground } from "@/components/ui/SiteGlitchBackground";
 
 export default function Home() {
   return <>
     <Preloader />
-    <MatrixBackground className="site-matrix" />
+    <SiteGlitchBackground />
     <Navbar />
     <ScrollEffects />
     <main>

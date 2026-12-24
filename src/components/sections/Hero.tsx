@@ -17,7 +17,7 @@ export function Hero() {
         <HeroRole />
         <p className="hero-description">{hero.description}</p>
         <div className="hero-chips" aria-label="Technologies">
-          {heroChips.map(name => <span className="hero-tech-icon" key={name} title={name}><TechLogo name={name} size={27} alt={name} /></span>)}
+          {heroChips.map(name => <span className="hero-tech-icon" key={name} title={name} tabIndex={0}><TechLogo name={name} size={27} alt={name} /></span>)}
         </div>
         <div className="hero-actions">
           <a className="button primary" href="#work">{site.ui.viewProjects}<Icon name="arrow" /></a>

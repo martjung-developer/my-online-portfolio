@@ -1,18 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Image from "next/image";
+import { useTheme } from "next-themes";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { site } from "@/data/site";
+import PillNav from "@/components/ui/PillNav";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { LogoMark } from "./LogoMark";
+
+function subscribeMounted() {
+  return () => {};
+}
 
 export function Navbar() {
-  const [active, setActive] = useState("#work");
+  const { resolvedTheme } = useTheme();
+  const mounted = useSyncExternalStore(subscribeMounted, () => true, () => false);
+  const [active, setActive] = useState("");
   const [progress, setProgress] = useState(0);
+
   useEffect(() => {
     const update = () => {
       const available = document.documentElement.scrollHeight - window.innerHeight;
       setProgress(available > 0 ? window.scrollY / available : 0);
-      let current = "#work";
+      let current = "";
       for (const item of site.nav) {
         const section = document.querySelector(item.href);
         if (section && section.getBoundingClientRect().top <= 150) current = item.href;
@@ -22,19 +31,49 @@ export function Navbar() {
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
-    return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, []);
-  return <header className="nav-wrap">
-    <div className="nav-pill">
-      <a href="#top" className="brand-logo">
-        <Image className="logo-light" src={site.logoLight} alt={site.name} width={430} height={323} priority />
-        <Image className="logo-dark" src={site.logoDark} alt={site.name} width={423} height={334} priority />
-      </a>
-      <nav aria-label={site.ui.menu} className="nav-links">
-        {site.nav.map(item => <a key={item.href} href={item.href} className={active === item.href ? "active" : ""} aria-current={active === item.href ? "location" : undefined}>{item.label}</a>)}
-      </nav>
-      <ThemeToggle />
-    </div>
-    <div className="scroll-progress" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></div>
-  </header>;
+
+  const isDark = mounted && resolvedTheme === "dark";
+
+  return (
+    <header className="nav-wrap">
+      <div className="nav-row">
+        <div className="nav-pill-slot">
+          <PillNav
+            logo={<LogoMark />}
+            logoAlt="Julian Martir home"
+            logoHref="#top"
+            items={site.nav.map(item => ({ label: item.label, href: item.href }))}
+            activeHref={active}
+            theme={isDark ? "dark" : "light"}
+            layout="split"
+            itemStyle="plain"
+            hoverEffect="glide"
+            indicator="pill"
+            surface="glass"
+            size="md"
+            bounce={0.3}
+            stretch={0.5}
+            collapse="auto"
+            intro={true}
+            ariaLabel="Main"
+            barColor="color-mix(in srgb, var(--bg) 72%, transparent)"
+            textColor="var(--text)"
+            highlightColor="var(--accent)"
+            highlightTextColor={isDark ? "#14171F" : "#FFFFFF"}
+          />
+        </div>
+        <div className="nav-theme-bubble">
+          <ThemeToggle />
+        </div>
+      </div>
+      <div className="scroll-progress" aria-hidden="true">
+        <span style={{ transform: `scaleX(${progress})` }} />
+      </div>
+    </header>
+  );
 }

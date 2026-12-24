@@ -1,8 +1,8 @@
 export const hero = {
   availability: "Open to opportunities",
   greeting: "Hi, I'm",
-  rolePrefix: "I'm a",
-  roles: ["Software Developer", "Full-Stack Developer", "Web and Mobile Builder"],
+  rolePrefix: "I'm an Aspiring",
+  roles: ["Software Developer", "Full-Stack Developer", "Web and Mobile Developer"],
   description: "I can help your team design and build web and mobile apps, from clean interfaces to working features, using Next.js, Flutter, and Python.",
   github: "https://github.com/martjung-developer",
   email: "mailto:julian.martir@lccbonline.edu.ph",
@@ -18,5 +18,5 @@ export const hero = {
     "}",
   ],
   portraitLabel: "Julian Martir. Advance portrait.",
-  rolesLabel: "Software Developer, Full-Stack Developer, Web and Mobile Builder",
+  rolesLabel: "Software Developer, Full-Stack Developer, Web and Mobile Developer",
 } as const;

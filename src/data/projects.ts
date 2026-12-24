@@ -6,6 +6,7 @@ export type Project = {
   platforms: readonly string[];
   summary: string;
   description: string;
+  buildDescription: string;
   features: readonly string[];
   stack: readonly string[];
   screenshots: readonly string[];
@@ -24,6 +25,7 @@ export const projects: readonly Project[] = [
     platforms: ["Web", "Mobile (PWA)"],
     summary: "Mock Board Examination System.",
     description: "Mock Board Examination System built with a partner.",
+    buildDescription: "Built with a partner using Next.js, Python, Supabase, Docker, and Nginx, as listed in the project data.",
     features: [],
     stack: ["Next.js", "Python", "Supabase", "Docker", "Nginx"],
     screenshots: ["/images/projects/metric/metric.png"],
@@ -39,6 +41,7 @@ export const projects: readonly Project[] = [
     platforms: ["Web", "Mobile (PWA)"],
     summary: "AI fruit detection app.",
     description: "AI fruit detection app with no database.",
+    buildDescription: "Built with Flutter and a Python API stack that lists FastAPI, TensorFlow, scikit-learn, ONNX, YOLO11n, MobileNetV2, and Nginx.",
     features: [],
     stack: ["Flutter", "Python", "FastAPI", "TensorFlow", "scikit-learn", "ONNX", "YOLO11n", "MobileNetV2", "Nginx"],
     screenshots: [
@@ -59,6 +62,7 @@ export const projects: readonly Project[] = [
     platforms: ["Web", "Mobile"],
     summary: "Word game.",
     description: "Word game for web and mobile.",
+    buildDescription: "Built for web and mobile with HTML, CSS, and JavaScript.",
     features: [],
     stack: ["HTML", "CSS", "JavaScript"],
     screenshots: ["/images/projects/word-scrabble/word-scrabble.png"],
