@@ -1,11 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { motion } from "motion/react";
 import { figmaProjects, type FigmaProject } from "@/data/figma";
 import { site } from "@/data/site";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import FlexCarousel, { type FlexCarouselItem } from "@/components/ui/FlexCarousel";
+import GlareHover from "@/components/ui/GlareHover";
+import { Modal, ModalBody, ModalContent, ModalFooter } from "@/components/ui/animated-modal";
+
+const ROTATIONS = [-6, 4, -3, 5, -5];
 
 const carouselItems: FlexCarouselItem[] = figmaProjects.map(project => ({
   src: project.images[0],
@@ -18,20 +23,6 @@ export function FigmaDesigns() {
   const [selected, setSelected] = useState<FigmaProject | null>(null);
   const [modalImage, setModalImage] = useState(0);
 
-  useEffect(() => {
-    if (!selected) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSelected(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [selected]);
-
   const openProject = (index: number) => {
     const project = figmaProjects[index];
     if (!project) return;
@@ -40,20 +31,27 @@ export function FigmaDesigns() {
   };
 
   return (
-    <section id="figma" className="section shell divided matrix-section">
-      <SectionHeading {...site.sections.figma} />
-      <div style={{ width: "100%", height: "560px", position: "relative" }}>
+    <section
+      id="figma"
+      className="divided matrix-section relative w-screen left-1/2 -translate-x-1/2 min-h-[100svh] flex flex-col justify-start"
+      style={{ paddingTop: "calc(var(--nav-h) + 56px)", paddingBottom: "40px" }}
+    >
+      <div className="shell">
+        <SectionHeading {...site.sections.figma} />
+      </div>
+
+      <div className="relative w-full h-[68svh] min-h-[420px] max-h-[680px]">
         <FlexCarousel
           items={carouselItems}
           preset="liquid"
           intro="rise"
-          cardHeight={0.5}
-          gap={12}
+          cardHeight={0.58}
+          gap={14}
           squeeze={0.2}
           focusOnClick={false}
           captions
           fit="natural"
-          radius={0}
+          radius={14}
           lensWidth={0.74}
           lensHeight={1.18}
           tilt={62}
@@ -69,57 +67,117 @@ export function FigmaDesigns() {
           captureWheel
           onSelect={openProject}
         />
+        <div
+          className="pointer-events-none absolute inset-0 flex items-center justify-center"
+          aria-hidden="true"
+        >
+          <GlareHover
+            variant="streak"
+            mode="loop"
+            interval={4}
+            glareOpacity={0.22}
+            glareColor="#ffffff"
+            borderRadius="14px"
+            width="min(52vw, 620px)"
+            height="58%"
+          />
+        </div>
       </div>
 
-      {selected && (
-        <div
-          className="figma-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={selected.title}
-          onClick={() => setSelected(null)}
-        >
-          <div className="figma-modal" onClick={event => event.stopPropagation()}>
-            <button type="button" className="figma-modal-close" aria-label="Close modal" onClick={() => setSelected(null)}>
-              ×
-            </button>
-            <div className="figma-modal-image">
-              <Image
-                src={selected.images[modalImage]}
-                alt={`${selected.title} screen ${modalImage + 1}`}
-                fill
-                sizes="(max-width: 900px) 92vw, 900px"
-                style={{ objectFit: "contain" }}
-              />
-            </div>
-            {selected.images.length > 1 && (
-              <div className="figma-modal-thumbs">
-                {selected.images.map((src, index) => (
-                  <button
-                    key={src}
-                    type="button"
-                    className={`figma-thumb${index === modalImage ? " is-active" : ""}`}
-                    onClick={() => setModalImage(index)}
-                    aria-label={`View screen ${index + 1}`}
+      <Modal open={Boolean(selected)} onOpenChange={open => { if (!open) setSelected(null); }}>
+        <ModalBody>
+          {selected && (
+            <>
+              <ModalContent className="gap-5 p-6 md:p-8 pr-14 md:pr-16">
+                <div className="flex flex-wrap items-center gap-3 pr-10">
+                  <h3 className="text-2xl md:text-3xl font-semibold" style={{ color: "var(--text)" }}>
+                    {selected.title}
+                  </h3>
+                  <span
+                    className="rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wide"
+                    style={{
+                      borderColor: "var(--line)",
+                      background: "var(--surface)",
+                      color: "var(--muted)",
+                    }}
                   >
-                    <Image src={src} alt="" fill sizes="96px" style={{ objectFit: "contain" }} />
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="figma-modal-info">
-              <div className="figma-modal-head">
-                <h3>{selected.title}</h3>
-                <span className="figma-badge">{selected.type}</span>
-              </div>
-              <p>{selected.description}</p>
-              <a className="button primary" href={selected.figmaUrl} target="_blank" rel="noopener noreferrer">
-                Open in Figma ↗
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
+                    {selected.type}
+                  </span>
+                </div>
+
+                <p className="text-sm md:text-base" style={{ color: "var(--muted)" }}>
+                  {selected.description}
+                </p>
+
+                <div
+                  className="relative w-full aspect-[16/10] rounded-xl overflow-hidden border"
+                  style={{
+                    borderColor: "var(--line)",
+                    background: "var(--surface)",
+                  }}
+                >
+                  <Image
+                    src={selected.images[modalImage]}
+                    alt={`${selected.title} screen ${modalImage + 1}`}
+                    fill
+                    sizes="(max-width: 900px) 92vw, 960px"
+                    style={{ objectFit: "contain" }}
+                  />
+                </div>
+
+                {selected.images.length > 1 && (
+                  <div className="flex justify-center items-center flex-wrap gap-3 py-2">
+                    {selected.images.map((image, idx) => (
+                      <motion.button
+                        key={image}
+                        type="button"
+                        onClick={() => setModalImage(idx)}
+                        style={{
+                          rotate: ROTATIONS[idx % ROTATIONS.length],
+                          borderColor: idx === modalImage ? "var(--accent)" : "var(--line)",
+                          background: "var(--surface)",
+                        }}
+                        whileHover={{ scale: 1.08, rotate: 0, zIndex: 20 }}
+                        whileTap={{ scale: 1.04, rotate: 0 }}
+                        className="relative h-16 w-24 md:h-20 md:w-28 rounded-xl p-1 border-2 overflow-hidden shrink-0 cursor-pointer"
+                        aria-label={`View screen ${idx + 1}`}
+                      >
+                        <Image src={image} alt="" fill sizes="120px" className="object-contain rounded-lg" />
+                      </motion.button>
+                    ))}
+                  </div>
+                )}
+              </ModalContent>
+              <ModalFooter>
+                <button
+                  type="button"
+                  onClick={() => setSelected(null)}
+                  className="px-4 py-2 rounded-full border text-sm font-medium cursor-pointer"
+                  style={{
+                    borderColor: "var(--line)",
+                    background: "var(--bg)",
+                    color: "var(--text)",
+                  }}
+                >
+                  Close
+                </button>
+                <a
+                  href={selected.figmaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-5 py-2 rounded-full text-sm font-medium"
+                  style={{
+                    background: "var(--accent)",
+                    color: "var(--button-text)",
+                  }}
+                >
+                  Open in Figma ↗
+                </a>
+              </ModalFooter>
+            </>
+          )}
+        </ModalBody>
+      </Modal>
     </section>
   );
 }

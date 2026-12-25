@@ -1,7 +1,7 @@
 import { site, highlightLabels } from "@/data/site";
 import { projects } from "@/data/projects";
 import { Count, Reveal } from "@/components/ui/Motion";
-import Lanyard from "@/components/lanyard/Lanyard";
+import { ThemedLanyard } from "@/components/lanyard/ThemedLanyard";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
 const stats = [
@@ -19,14 +19,7 @@ export function About() {
         <div className="stats">{stats.map(stat => <div key={stat.label}><strong><Count value={stat.value} /></strong><span>{stat.label}</span></div>)}</div>
       </div>
     <div className="lanyard-stage">
-      <Lanyard
-        frontImage="/images/profile/lanyard-front.png"
-        backImage="/images/profile/lanyard-back.png"
-        cardColor="#14213D"
-        strapColor="#14213D"
-        metal="silver"
-        orientation="portrait"
-      />
+      <ThemedLanyard />
     </div>
     </div>
   </section>;

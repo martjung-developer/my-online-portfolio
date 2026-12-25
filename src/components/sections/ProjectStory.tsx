@@ -1,0 +1,326 @@
+"use client";
+
+import { Environment, Lightformer, useGLTF } from "@react-three/drei";
+import Image from "next/image";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import * as THREE from "three";
+import { TechLogo } from "@/components/ui/TechLogo";
+
+export type StoryProject = {
+  title: string;
+  summary: string;
+  how: string;
+  stack: string[];
+  image: string;
+  liveUrl: string;
+  repoUrl: string;
+};
+
+type Progress = RefObject<{ p: number }>;
+
+const COLORS = ["#8f8a81", "#e3e2de", "#2b2b2d"];
+const VIEW = 4.5;
+const SIMPLE = "(max-width: 767px), (prefers-reduced-motion: reduce)";
+const ease = (a: number, b: number, v: number) => THREE.MathUtils.smoothstep(v, a, b);
+
+const MODEL_URL = "/models/iphone-15-pro.glb";
+const SCREEN_MESH = "xXDHkMplTIDAXLN";
+const RECOLOR_MATERIALS = new Set([
+  "dxCVrUCvYhjVxqy",
+  "mvjnAONQuIshyfX",
+  "eHgELfGhsUorIYR",
+  "KSIxMqttXxxmOYl",
+  "mcPrzcBUcdqUybC",
+  "xdyiJLYTYRfJffH",
+  "JJvGZqtXqnnFakR",
+  "yhcAXNGcJWCqtIS",
+  "yiDkEwDSyEhavuP",
+]);
+
+function useScreens(projects: StoryProject[]) {
+  const invalidate = useThree((state) => state.invalidate);
+  const screens = useMemo(() => projects.map(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 600;
+    canvas.height = 1266;
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.flipY = true;
+    texture.anisotropy = 8;
+    return { canvas, texture };
+  }), [projects]);
+
+  useEffect(() => {
+    screens.forEach(({ canvas, texture }, i) => {
+      const image = new window.Image();
+      image.onload = () => {
+        const context = canvas.getContext("2d");
+        if (!context) return;
+        const height = (image.height / image.width) * canvas.width;
+        context.fillStyle = "#0a0a0a";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, image.width > image.height ? (canvas.height - height) / 2 : 0, canvas.width, height);
+        texture.needsUpdate = true;
+        invalidate();
+      };
+      image.src = projects[i].image;
+    });
+    return () => screens.forEach(({ texture }) => texture.dispose());
+  }, [screens, projects, invalidate]);
+
+  return screens;
+}
+
+function Phone({ projects, progress }: { projects: StoryProject[]; progress: Progress }) {
+  const group = useRef<THREE.Group>(null);
+  const screens = useScreens(projects);
+  const gltf = useGLTF(MODEL_URL);
+  const invalidate = useThree((state) => state.invalidate);
+  const pointer = useRef({ tx: 0, ty: 0, x: 0, y: 0 });
+
+  useEffect(() => {
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      pointer.current.tx = (event.clientX / window.innerWidth) * 2 - 1;
+      pointer.current.ty = (event.clientY / window.innerHeight) * 2 - 1;
+      invalidate();
+    };
+    const onLeave = () => {
+      pointer.current.tx = 0;
+      pointer.current.ty = 0;
+      invalidate();
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+    };
+  }, [invalidate]);
+
+  const { model, screenMat, frameMats } = useMemo(() => {
+    const clone = gltf.scene.clone(true);
+    const box = new THREE.Box3().setFromObject(clone);
+    const size = new THREE.Vector3();
+    const center = new THREE.Vector3();
+    box.getSize(size);
+    box.getCenter(center);
+    const scale = 2.89 / (size.y || 1);
+    clone.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
+    clone.scale.setScalar(scale);
+
+    const screenMaterial = new THREE.MeshBasicMaterial({
+      map: screens[0].texture,
+      toneMapped: false,
+    });
+    const recolorTargets: THREE.MeshStandardMaterial[] = [];
+
+    clone.traverse((child) => {
+      if (!(child instanceof THREE.Mesh)) return;
+      if (child.name === SCREEN_MESH) {
+        child.material = screenMaterial;
+        return;
+      }
+      const mat = child.material;
+      if (mat instanceof THREE.MeshStandardMaterial && RECOLOR_MATERIALS.has(mat.name)) {
+        const cloned = mat.clone();
+        child.material = cloned;
+        recolorTargets.push(cloned);
+      }
+    });
+
+    return { model: clone, screenMat: screenMaterial, frameMats: recolorTargets };
+  }, [gltf.scene, screens]);
+
+  useEffect(() => () => {
+    screenMat.dispose();
+    frameMats.forEach((mat) => mat.dispose());
+  }, [screenMat, frameMats]);
+
+  useFrame(() => {
+    const node = group.current;
+    if (!node) return;
+    const p = progress.current.p;
+    const i = Math.min(projects.length - 1, Math.floor(p));
+    const t = p - i;
+    const spin = ease(0, 0.22, t);
+    const shown = i > 0 && spin < 0.5 ? i - 1 : i;
+    const enter = i === 0 ? spin : 1;
+    const zoom = ease(0.34, 0.52, t) * (1 - ease(0.82, 0.96, t));
+    const pt = pointer.current;
+    pt.x += (pt.tx - pt.x) * 0.1;
+    pt.y += (pt.ty - pt.y) * 0.1;
+    if (Math.abs(pt.tx - pt.x) > 0.002 || Math.abs(pt.ty - pt.y) > 0.002) invalidate();
+    node.position.x = pt.x * 0.14;
+    node.position.y = (1 - enter) * 5;
+    node.rotation.x = pt.y * 0.16;
+    node.rotation.y = Math.PI + (i === 0 ? (1 - spin) * -Math.PI * 1.6 : spin * Math.PI * 2) + pt.x * 0.3;
+    node.rotation.z = (1 - enter) * 0.35;
+    node.scale.setScalar(1 + zoom * 0.25);
+    const tint = COLORS[shown % COLORS.length];
+    frameMats.forEach((mat) => mat.color.set(tint));
+    screenMat.map = screens[shown].texture;
+  });
+
+  return (
+    <group ref={group}>
+      <primitive object={model} />
+    </group>
+  );
+}
+
+function Details({ project }: { project: StoryProject }) {
+  return (
+    <div className="relative z-10 mx-auto grid w-full max-w-5xl items-center gap-10 p-6 md:grid-cols-2">
+      <Image src={project.image} alt={`${project.title} screenshot`} width={1200} height={900} className="max-h-[62vh] w-full rounded-2xl object-contain" />
+      <div style={{ color: "var(--text)" }}>
+        <h3 className="text-4xl font-semibold">{project.title}</h3>
+        <p className="mt-3" style={{ color: "var(--muted)" }}>{project.summary}</p>
+        <h4 className="mt-5 font-semibold">How I built it</h4>
+        <p className="mt-1" style={{ color: "var(--muted)" }}>{project.how}</p>
+        <ul className="mt-5 flex flex-wrap items-center gap-3">
+          {project.stack.map((name) => (
+            <li
+              key={name}
+              title={name}
+              className="flex h-11 w-11 items-center justify-center rounded-xl border"
+              style={{ borderColor: "var(--line)", background: "var(--surface)" }}
+            >
+              <TechLogo name={name} size={24} alt={name} />
+            </li>
+          ))}
+        </ul>
+        <div className="mt-7 flex flex-wrap gap-3">
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full px-5 py-2.5 text-sm font-medium"
+              style={{ background: "var(--accent)", color: "var(--button-text)" }}
+            >
+              Live demo
+            </a>
+          )}
+          {project.repoUrl && (
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border px-5 py-2.5 text-sm font-medium"
+              style={{ borderColor: "var(--line)", background: "var(--surface)", color: "var(--text)" }}
+            >
+              GitHub
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function subscribe(callback: () => void) {
+  const query = window.matchMedia(SIMPLE);
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
+
+export default function ProjectStory({ projects }: { projects: StoryProject[] }) {
+  const simple = useSyncExternalStore(subscribe, () => window.matchMedia(SIMPLE).matches, () => true);
+  const [webgl] = useState(() => typeof document !== "undefined" && Boolean(document.createElement("canvas").getContext("webgl2")));
+  const root = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const panels = useRef<(HTMLDivElement | null)[]>([]);
+  const redraw = useRef<() => void>(() => {});
+  const progress = useRef({ p: 0 });
+  const flat = simple || !webgl;
+
+  useEffect(() => {
+    const section = root.current;
+    if (flat || !section) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const state = progress.current;
+    const paint = () => {
+      const box = stage.current;
+      if (!box) return;
+      const side = Math.max(0, (box.clientWidth - (1.35 / VIEW) * box.clientHeight) / 2);
+      panels.current.forEach((panel, i) => {
+        if (!panel) return;
+        const t = state.p - i;
+        const open = t >= 0 && t <= 1 ? ease(0.36, 0.54, t) * (1 - ease(0.8, 0.94, t)) : 0;
+        const rest = 1 - open;
+        panel.style.visibility = open > 0.001 ? "visible" : "hidden";
+        panel.style.opacity = `${ease(0, 0.25, open)}`;
+        panel.style.clipPath = `inset(${18.3 * rest}% ${side * rest}px round ${36 * rest}px)`;
+        panel.style.pointerEvents = open > 0.97 ? "auto" : "none";
+      });
+      box.style.opacity = `${1 - ease(projects.length - 0.05, projects.length, state.p)}`;
+      redraw.current();
+    };
+    const context = gsap.context(() => {
+      gsap.fromTo(state, { p: 0 }, {
+        p: projects.length,
+        ease: "none",
+        onUpdate: paint,
+        scrollTrigger: { trigger: section, start: "top top", end: "bottom bottom", scrub: 0.8, invalidateOnRefresh: true },
+      });
+      gsap.to("#top", { opacity: 0, ease: "none", scrollTrigger: { trigger: "#top", start: "center top", end: "bottom top", scrub: true } });
+    });
+    paint();
+    window.addEventListener("resize", paint);
+    return () => {
+      window.removeEventListener("resize", paint);
+      context.revert();
+    };
+  }, [flat, projects]);
+
+  if (flat) {
+    return (
+      <div className="space-y-6">
+        {projects.map((project) => (
+          <article key={project.title} className="ps-static-mist relative overflow-hidden rounded-3xl" style={{ color: "var(--text)" }}>
+            <Details project={project} />
+          </article>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div ref={root} style={{ height: `${projects.length * 260 + 100}vh` }}>
+      <div ref={stage} className="sticky top-0 h-screen w-full">
+        <Canvas
+          frameloop="demand"
+          dpr={[1, 2]}
+          camera={{ fov: 30, position: [0, 0, VIEW / 2 / Math.tan(Math.PI / 12)] }}
+          gl={{ alpha: true }}
+          onCreated={({ invalidate }) => { redraw.current = () => invalidate(); }}
+        >
+          <ambientLight intensity={0.6} />
+          <directionalLight position={[3, 4, 5]} intensity={1.6} />
+          <Environment resolution={256}>
+            <Lightformer intensity={2.5} position={[-4, 1, 3]} scale={[2, 6, 1]} />
+            <Lightformer intensity={1.5} position={[4, 2, 2]} scale={[2, 4, 1]} />
+            <Lightformer intensity={2} position={[0, 3, -4]} scale={[6, 2, 1]} />
+          </Environment>
+          <Suspense fallback={null}>
+            <Phone projects={projects} progress={progress} />
+          </Suspense>
+        </Canvas>
+        {projects.map((project, i) => (
+          <div
+            key={project.title}
+            ref={(node) => { panels.current[i] = node; }}
+            className="ps-static-mist invisible absolute inset-0 flex items-center overflow-hidden"
+            style={{ color: "var(--text)" }}
+          >
+            <Details project={project} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

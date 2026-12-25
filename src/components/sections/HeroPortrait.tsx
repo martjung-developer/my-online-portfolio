@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import OrbitRings from "@/components/ui/OrbitRings";
+import { HeroRefineBackdrop } from "./HeroRefineBackdrop";
 import { hero } from "@/data/hero";
 import { setActiveHeroPhoto } from "@/lib/active-hero-photo";
 
@@ -177,6 +178,7 @@ export function HeroPortrait() {
               }}
             >
               <span className={`portrait-surface ${photoClass(index)}`}>
+                <HeroRefineBackdrop />
                 <Image src={hero.images[index].src} alt="Julian Martir" fill priority={index === 0} sizes={SIZES} className="hero-portrait-image" />
               </span>
               {target !== null && ready && !reduced && (

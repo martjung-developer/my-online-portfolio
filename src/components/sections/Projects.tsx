@@ -3,16 +3,17 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { site } from "@/data/site";
 import { marquee } from "@/data/skills";
 import { projects } from "@/data/projects";
-import ProjectShowcase, { type ShowcaseProject } from "@/components/sections/ProjectShowcase";
+import { ProjectStoryLoader } from "@/components/sections/ProjectStoryLoader";
+import type { StoryProject } from "@/components/sections/ProjectStory";
 
-const showcaseProjects: ShowcaseProject[] = projects.map(project => ({
+const storyProjects: StoryProject[] = projects.map(project => ({
   title: project.title,
   summary: project.description,
-  built: project.buildDescription,
-  tags: [...project.stack],
+  how: project.buildDescription,
+  stack: [...project.stack],
   image: project.screenshots[0],
-  demo: project.liveUrl,
-  github: project.repoUrl,
+  liveUrl: project.liveUrl,
+  repoUrl: project.repoUrl,
 }));
 
 export function Marquee() {
@@ -31,7 +32,7 @@ export function Projects() {
       <div className="shell">
         <SectionHeading {...site.sections.work} />
       </div>
-      <ProjectShowcase projects={showcaseProjects} />
+      <ProjectStoryLoader projects={storyProjects} />
     </section>
   );
 }

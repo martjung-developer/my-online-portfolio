@@ -14,7 +14,12 @@ export const figmaProjects: readonly FigmaProject[] = [
     type: "Group",
     description: "UI design for a web project.",
     figmaUrl: "https://www.figma.com/design/LSZPwkButqBg1ogswSwa7F/MOCKUP-WEB?node-id=0-1",
-    images: ["/images/projects/figma/lootvault/lootvault.png"],
+    images: [
+      "/images/projects/figma/lootvault/lootvault1.png",
+      "/images/projects/figma/lootvault/lootvault2.png",
+      "/images/projects/figma/lootvault/lootvault3.png",
+      "/images/projects/figma/lootvault/lootvault4.png",
+    ],
   },
   {
     slug: "laura",
@@ -25,6 +30,8 @@ export const figmaProjects: readonly FigmaProject[] = [
     images: [
       "/images/projects/figma/laura/laura1.png",
       "/images/projects/figma/laura/laura2.png",
+      "/images/projects/figma/laura/laura3.png",
+      "/images/projects/figma/laura/laura4.png",
     ],
   },
   {

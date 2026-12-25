@@ -3,7 +3,7 @@ export const hero = {
   greeting: "Hi, I'm",
   rolePrefix: "I'm an Aspiring",
   roles: ["Software Developer", "Full-Stack Developer", "Web and Mobile Developer"],
-  description: "I can help your team design and build web and mobile apps, from clean interfaces to working features, using Next.js, Flutter, and Python.",
+  description: "I can help your team design and build web and mobile apps, from clean interfaces to working features, using modern, high-tech tools and applications.",
   github: "https://github.com/martjung-developer",
   email: "mailto:julian.martir@lccbonline.edu.ph",
   images: [
