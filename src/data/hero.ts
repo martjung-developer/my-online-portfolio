@@ -5,7 +5,7 @@ export const hero = {
   roles: ["Software Developer", "Full-Stack Developer", "Web and Mobile Developer"],
   description: "I can help your team design and build web and mobile apps, from clean interfaces to working features, using modern, high-tech tools and applications.",
   github: "https://github.com/martjung-developer",
-  email: "mailto:julian.martir@lccbonline.edu.ph",
+  email: "mailto:martirjulian12@gmail.com",
   images: [
     { src: "/images/profile/julian-1.png", cutout: true },
     { src: "/images/profile/julian-2.png", cutout: true },
