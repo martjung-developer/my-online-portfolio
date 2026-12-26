@@ -26,29 +26,21 @@ const VIEW = 4.5;
 const SIMPLE = "(max-width: 767px), (prefers-reduced-motion: reduce)";
 const ease = (a: number, b: number, v: number) => THREE.MathUtils.smoothstep(v, a, b);
 
-const MODEL_URL = "/models/iphone-15-pro.glb";
-const SCREEN_MESH = "xXDHkMplTIDAXLN";
-const RECOLOR_MATERIALS = new Set([
-  "dxCVrUCvYhjVxqy",
-  "mvjnAONQuIshyfX",
-  "eHgELfGhsUorIYR",
-  "KSIxMqttXxxmOYl",
-  "mcPrzcBUcdqUybC",
-  "xdyiJLYTYRfJffH",
-  "JJvGZqtXqnnFakR",
-  "yhcAXNGcJWCqtIS",
-  "yiDkEwDSyEhavuP",
-]);
+const MODEL_CONFIGS = [
+  { url: "/models/iphone_15_pro_max_in_blue_titanium.glb", screenMat: "screen", screenMesh: "", flipY: false },
+  { url: "/models/aiphone_15_pro_-_low_poly_smartphone.glb", screenMat: "Screen", screenMesh: "BasePhone_Screen_0", flipY: true },
+  { url: "/models/iphone-15-pro.glb", screenMat: "", screenMesh: "xXDHkMplTIDAXLN", flipY: true },
+] as const;
 
 function useScreens(projects: StoryProject[]) {
   const invalidate = useThree((state) => state.invalidate);
-  const screens = useMemo(() => projects.map(() => {
+  const screens = useMemo(() => projects.map((_, i) => {
     const canvas = document.createElement("canvas");
     canvas.width = 600;
     canvas.height = 1266;
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
-    texture.flipY = true;
+    texture.flipY = MODEL_CONFIGS[i]?.flipY ?? true;
     texture.anisotropy = 8;
     return { canvas, texture };
   }), [projects]);
@@ -59,10 +51,14 @@ function useScreens(projects: StoryProject[]) {
       image.onload = () => {
         const context = canvas.getContext("2d");
         if (!context) return;
-        const height = (image.height / image.width) * canvas.width;
-        context.fillStyle = "#0a0a0a";
+        const isLandscape = image.width > image.height;
+        const padX = isLandscape ? 24 : 52;
+        const drawWidth = canvas.width - padX * 2;
+        const drawHeight = (image.height / image.width) * drawWidth;
+        const offsetY = (canvas.height - drawHeight) / 2;
+        context.fillStyle = isLandscape ? "#0a0a0a" : "#ffffff";
         context.fillRect(0, 0, canvas.width, canvas.height);
-        context.drawImage(image, 0, image.width > image.height ? (canvas.height - height) / 2 : 0, canvas.width, height);
+        context.drawImage(image, padX, offsetY, drawWidth, drawHeight);
         texture.needsUpdate = true;
         invalidate();
       };
@@ -77,7 +73,9 @@ function useScreens(projects: StoryProject[]) {
 function Phone({ projects, progress }: { projects: StoryProject[]; progress: Progress }) {
   const group = useRef<THREE.Group>(null);
   const screens = useScreens(projects);
-  const gltf = useGLTF(MODEL_URL);
+  const gltf0 = useGLTF(MODEL_CONFIGS[0].url);
+  const gltf1 = useGLTF(MODEL_CONFIGS[1].url);
+  const gltf2 = useGLTF(MODEL_CONFIGS[2].url);
   const invalidate = useThree((state) => state.invalidate);
   const pointer = useRef({ tx: 0, ty: 0, x: 0, y: 0 });
 
@@ -101,46 +99,52 @@ function Phone({ projects, progress }: { projects: StoryProject[]; progress: Pro
     };
   }, [invalidate]);
 
-  const { model, screenMat, frameMats } = useMemo(() => {
-    const clone = gltf.scene.clone(true);
-    const box = new THREE.Box3().setFromObject(clone);
-    const size = new THREE.Vector3();
-    const center = new THREE.Vector3();
-    box.getSize(size);
-    box.getCenter(center);
-    const scale = 2.89 / (size.y || 1);
-    clone.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
-    clone.scale.setScalar(scale);
+  const { models, screenMats } = useMemo(() => {
+    const gltfs = [gltf0, gltf1, gltf2];
+    const builtModels: THREE.Group[] = [];
+    const builtScreenMats: THREE.MeshBasicMaterial[] = [];
 
-    const screenMaterial = new THREE.MeshBasicMaterial({
-      map: screens[0].texture,
-      toneMapped: false,
+    gltfs.forEach((gltf, idx) => {
+      const cfg = MODEL_CONFIGS[idx];
+      const clone = gltf.scene.clone(true);
+      const box = new THREE.Box3().setFromObject(clone);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+      const scale = 2.89 / (size.y || 1);
+      clone.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
+      clone.scale.setScalar(scale);
+
+      const screenMaterial = new THREE.MeshBasicMaterial({
+        map: screens[idx % screens.length].texture,
+        toneMapped: false,
+      });
+      builtScreenMats.push(screenMaterial);
+
+      clone.traverse((child) => {
+        if (!(child instanceof THREE.Mesh)) return;
+        const mat = child.material;
+        const matName = mat instanceof THREE.Material ? mat.name : "";
+        if ((cfg.screenMesh && child.name === cfg.screenMesh) || (cfg.screenMat && matName === cfg.screenMat)) {
+          child.material = screenMaterial;
+        }
+      });
+
+      const wrapper = new THREE.Group();
+      wrapper.add(clone);
+      wrapper.visible = idx === 0;
+      builtModels.push(wrapper);
     });
-    const recolorTargets: THREE.MeshStandardMaterial[] = [];
 
-    clone.traverse((child) => {
-      if (!(child instanceof THREE.Mesh)) return;
-      if (child.name === SCREEN_MESH) {
-        child.material = screenMaterial;
-        return;
-      }
-      const mat = child.material;
-      if (mat instanceof THREE.MeshStandardMaterial && RECOLOR_MATERIALS.has(mat.name)) {
-        const cloned = mat.clone();
-        child.material = cloned;
-        recolorTargets.push(cloned);
-      }
-    });
-
-    return { model: clone, screenMat: screenMaterial, frameMats: recolorTargets };
-  }, [gltf.scene, screens]);
+    return { models: builtModels, screenMats: builtScreenMats };
+  }, [gltf0, gltf1, gltf2, screens]);
 
   useEffect(() => () => {
-    screenMat.dispose();
-    frameMats.forEach((mat) => mat.dispose());
-  }, [screenMat, frameMats]);
+    screenMats.forEach((mat) => mat.dispose());
+  }, [screenMats]);
 
-  useFrame(() => {
+  useFrame(({ clock }) => {
     const node = group.current;
     if (!node) return;
     const p = progress.current.p;
@@ -150,24 +154,30 @@ function Phone({ projects, progress }: { projects: StoryProject[]; progress: Pro
     const shown = i > 0 && spin < 0.5 ? i - 1 : i;
     const enter = i === 0 ? spin : 1;
     const zoom = ease(0.34, 0.52, t) * (1 - ease(0.82, 0.96, t));
+    const spinBlend = 1 - ease(0.28, 0.38, t) * (1 - ease(0.88, 0.96, t));
+    const rawSpin = ((clock.getElapsedTime() / 15) * Math.PI * 2) % (Math.PI * 2);
+    const shortestSpin = rawSpin > Math.PI ? rawSpin - Math.PI * 2 : rawSpin;
+    const idleSpin = shortestSpin * spinBlend;
     const pt = pointer.current;
     pt.x += (pt.tx - pt.x) * 0.1;
     pt.y += (pt.ty - pt.y) * 0.1;
-    if (Math.abs(pt.tx - pt.x) > 0.002 || Math.abs(pt.ty - pt.y) > 0.002) invalidate();
-    node.position.x = pt.x * 0.14;
+    node.position.x = pt.x * 0.14 * spinBlend;
     node.position.y = (1 - enter) * 5;
-    node.rotation.x = pt.y * 0.16;
-    node.rotation.y = Math.PI + (i === 0 ? (1 - spin) * -Math.PI * 1.6 : spin * Math.PI * 2) + pt.x * 0.3;
+    node.rotation.x = pt.y * 0.16 * spinBlend;
+    node.rotation.y = Math.PI + (i === 0 ? (1 - spin) * -Math.PI * 1.6 : spin * Math.PI * 2) + idleSpin + pt.x * 0.3 * spinBlend;
     node.rotation.z = (1 - enter) * 0.35;
     node.scale.setScalar(1 + zoom * 0.25);
-    const tint = COLORS[shown % COLORS.length];
-    frameMats.forEach((mat) => mat.color.set(tint));
-    screenMat.map = screens[shown].texture;
+    models.forEach((model, idx) => {
+      model.visible = idx === shown % models.length;
+    });
+    invalidate();
   });
 
   return (
     <group ref={group}>
-      <primitive object={model} />
+      {models.map((model, idx) => (
+        <primitive key={MODEL_CONFIGS[idx].url} object={model} />
+      ))}
     </group>
   );
 }
@@ -270,6 +280,7 @@ export default function ProjectStory({ projects }: { projects: StoryProject[] })
       gsap.to("#top", { opacity: 0, ease: "none", scrollTrigger: { trigger: "#top", start: "center top", end: "bottom top", scrub: true } });
     });
     paint();
+    ScrollTrigger.refresh();
     window.addEventListener("resize", paint);
     return () => {
       window.removeEventListener("resize", paint);

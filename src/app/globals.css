@@ -622,6 +622,7 @@ a:not(.button):hover, .project-links button:hover { color: var(--accent-ink); }
 .portrait-surface, .collage-surface { position: absolute; inset: 0; display: block; overflow: hidden; background-color: var(--surface); animation: box-drift 32s linear infinite; }
 .hero-refine-backdrop { position: absolute; z-index: 0; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
 .hero-refine-veil { position: absolute; inset: 0; background: rgb(255 255 255 / 42%); pointer-events: none; }
+.figma-typed-heading > span[aria-hidden="true"] > span:last-of-type { font-style: italic; font-weight: 500; }
 .ps-static-mist {
   background-color: #fafafa;
   background-image:
@@ -630,7 +631,8 @@ a:not(.button):hover, .project-links button:hover { color: var(--accent-ink); }
     radial-gradient(ellipse 50% 45% at 55% 38%, rgba(255, 255, 255, 0.85), transparent 68%),
     linear-gradient(135deg, #fafafa 0%, #ededf0 100%);
 }
-[data-theme="dark"] .ps-static-mist {
+[data-theme="dark"] .figma-typed-heading > span[aria-hidden="true"] > span:last-of-type { font-style: italic; font-weight: 500; }
+.ps-static-mist {
   background-color: #0a0a0a;
   background-image:
     radial-gradient(ellipse 65% 55% at 18% 22%, rgba(63, 63, 70, 0.42), transparent 70%),
