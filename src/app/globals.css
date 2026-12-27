@@ -177,6 +177,8 @@ button, a { transition: background-color .2s, color .2s, border-color .2s, trans
 .stack-logo { width: 23px; height: 23px; object-fit: contain; }
 .stack-logo-vercel { width: 27px; filter: brightness(0) saturate(100%); }
 [data-theme="dark"] .stack-logo-vercel, [data-theme="dark"] .vercel-symbol .tech-logo-image { filter: brightness(0) invert(1); }
+[data-theme="dark"] .skill-logo-invert-dark { filter: invert(1); }
+[data-theme="dark"] .skill-logo-shadow-dark { filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.55)); }
 @keyframes marquee { to { transform: translateX(-50%); } }
 .section { padding-block: 94px; }
 .divided { border-top: 1px solid var(--line); }
@@ -742,7 +744,7 @@ a:not(.button):hover, .project-links button:hover { color: var(--accent-ink); }
   :root { --nav-h: 54px; }
 }
 html { scroll-padding-top: calc(var(--nav-h) + 16px); }
-[id="work"], [id="figma"], [id="approach"], [id="skills"], [id="lookbook"], [id="about"], [id="contact"] { scroll-margin-top: calc(var(--nav-h) + 16px); }
+[id="work"], [id="figma"], [id="approach"], [id="skills"], [id="gallery"], [id="about"], [id="contact"] { scroll-margin-top: calc(var(--nav-h) + 16px); }
 .nav-wrap { top: var(--nav-top); }
 .hero { overflow-x: clip; overflow-y: visible; min-height: 100vh; min-height: 100svh; }
 .hero .hero-layout { height: auto; min-height: 0; min-height: calc(100svh - var(--nav-top)); padding-top: calc(var(--nav-h) + clamp(24px, 4vh, 56px)); padding-bottom: 40px; align-items: center; }

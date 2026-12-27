@@ -4,7 +4,7 @@ import { Hero } from "@/components/sections/Hero";
 import { Marquee, Projects } from "@/components/sections/Projects";
 import { FigmaDesigns } from "@/components/sections/FigmaDesigns";
 import { Experience, Skills } from "@/components/sections/Experience";
-import { Lookbook } from "@/components/sections/Lookbook";
+import { Gallery } from "@/components/sections/Gallery";
 import { About } from "@/components/sections/About";
 import { Contact } from "@/components/sections/Contact";
 import { Preloader } from "@/components/ui/Motion";
@@ -24,7 +24,7 @@ export default function Home() {
       <FigmaDesigns />
       <Experience />
       <Skills />
-      <Lookbook />
+      <Gallery />
       <About />
       <Contact />
     </main>
