@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   },
 };
 
-const splashGateScript = `(function(){try{var r=window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(r)return;var q=window.location.search.indexOf("splash=1")!==-1;var v=window.sessionStorage.getItem("portfolio-visited");if(q||!v)document.documentElement.dataset.splash="active";}catch(e){}})();`;
+const splashGateScript = `(function(){try{var r=window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(r)return;var p=window.location.pathname;if(p==="/quick"||p.indexOf("/quick/")===0)return;if(window.location.hash)return;var q=window.location.search.indexOf("splash=1")!==-1;var v=window.sessionStorage.getItem("portfolio-visited");if(q||!v)document.documentElement.dataset.splash="active";}catch(e){}})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

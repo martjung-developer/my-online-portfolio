@@ -6,7 +6,7 @@ export const site = {
   logoLight: "/images/logos/JM-logo1.png",
   logoDark: "/images/logos/JM-logo2.png",
   wordmark: "JULIAN MARTIR",
-  pageTitle: "Julian Martir — Software Developer",
+  pageTitle: "Julian Martir",
   introduction: "01 · Portfolio",
   role: "Software developer · Web, Mobile & AI",
   heroDescription: "I build web and mobile apps with Next.js, Flutter, and Python, with an eye for clean design.",
