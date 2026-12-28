@@ -1,5 +1,5 @@
 export const site = {
-  name: "Julian Martir",
+  name: "JULIAN MARTIR",
   firstName: "Julian",
   lastName: "Martir",
   monogram: "JM",
@@ -15,18 +15,18 @@ export const site = {
   imageEffectLabel: "Toggle image effect",
   cvUrl: "/docs/cv-julian.pdf",
   cvFileName: "Julian-Martir-CV.pdf",
-  email: "julian.martir@lccbonline.edu.ph",
+  email: "martirjulian12@gmail.com",
   github: "https://github.com/martjung-developer",
   linkedin: "",
   bio: "I’m Julian, a software developer interested in web, mobile, and AI. I enjoy bringing a design-conscious approach to building digital products.",
   sections: {
-    work: { label: "02 · Work", title: "Selected", accent: "projects." },
+    work: { label: "02 · Work", title: "Major", accent: "projects." },
     figma: { label: "03 · Figma", title: "Figma", accent: "designs." },
     approach: { label: "05 · APPROACH", title: "What I", accent: "bring." },
     skills: { label: "06 · TOOLKIT", title: "Technical", accent: "skills." },
     gallery: { label: "07 · GALLERY", title: "Beyond the", accent: "code." },
-    about: { label: "07 · About", title: "A little about", accent: "me." },
-    contact: { label: "08 · Contact", title: "Let’s build something", accent: "scalable." },
+    about: { label: "08 · About", title: "A little about", accent: "me." },
+    contact: { label: "09 · Contact", title: "Let’s build something", accent: "scalable." },
   },
   nav: [
     { label: "Work", href: "#work" },
@@ -45,7 +45,7 @@ export const site = {
     footer: "Software developer portfolio", backTop: "Back to top",
     photoNote: "A personal collection of style and perspective.",
     projectNote: "A selection of web, mobile, and AI work.",
-    contactNote: "For internship opportunities and project conversations, get in touch.",
+    contactNote: "For job opportunities and project conversations, get in touch.",
     projectPartner: "Built with a partner",
     loading: "Loading portfolio",
   },
@@ -55,4 +55,13 @@ export const highlightLabels = {
   projects: "Projects",
   technologies: "Technologies used",
   platforms: "Platforms",
+  figmaDesigns: "Figma designs",
+} as const;
+
+export const aboutContent = {
+  beats: [
+    "I’m Julian, a 4th-year BS Information Technology student based in Bacolod City, Philippines.",
+    "I build full-stack web, mobile, and AI-powered apps with Next.js, Flutter, Python, and Supabase, bringing a design-conscious eye to every interface.",
+    "I’m seeking a web and mobile software developer role where I can contribute to production-quality work and grow with a real engineering team.",
+  ],
 } as const;

@@ -34,9 +34,14 @@ export const metadata: Metadata = {
   },
 };
 
+const splashGateScript = `(function(){try{var r=window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(r)return;var q=window.location.search.indexOf("splash=1")!==-1;var v=window.sessionStorage.getItem("portfolio-visited");if(q||!v)document.documentElement.dataset.splash="active";}catch(e){}})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" suppressHydrationWarning className={cn(poppins.variable, poppinsItalic.variable, "font-sans", geist.variable)}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: splashGateScript }} />
+      </head>
       <body><ThemeProvider><SmoothScroll>{children}</SmoothScroll></ThemeProvider></body>
     </html>
   );

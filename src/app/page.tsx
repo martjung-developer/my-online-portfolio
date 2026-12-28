@@ -7,13 +7,13 @@ import { Experience, Skills } from "@/components/sections/Experience";
 import { Gallery } from "@/components/sections/Gallery";
 import { About } from "@/components/sections/About";
 import { Contact } from "@/components/sections/Contact";
-import { Preloader } from "@/components/ui/Motion";
+import { SplashScreen } from "@/components/layout/SplashScreen";
 import { ScrollEffects } from "@/components/sections/ScrollEffects";
 import { SiteGlitchBackground } from "@/components/ui/SiteGlitchBackground";
 
 export default function Home() {
   return <>
-    <Preloader />
+    <SplashScreen />
     <SiteGlitchBackground />
     <Navbar />
     <ScrollEffects />
